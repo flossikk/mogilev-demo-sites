@@ -24,6 +24,24 @@ h3{font-size:18px;margin:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;font-weight:600;text-decoration:none;border:2px solid var(--ink);background:transparent}
 .btn-call{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 6px 18px rgba(242,177,0,.35)}
 .btn:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* липкая шапка */
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line),0 6px 20px rgba(16,24,40,.06);transform:translateY(-110%);transition:transform .25s ease}
+.bar.on{transform:none}
+.bar .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+.bar-name{flex:1;min-width:0;line-height:1.25}
+.bar-name b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-name span{font-size:13px;color:var(--muted)}
+.bar .btn{min-height:44px;padding:0 16px;border-radius:12px}
+.msg{width:44px;padding:0!important;border-color:var(--line)}
+.msg svg{width:22px;height:22px}
+.msg span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.bar{transition:none}}
+@media (max-width:479px){
+  .bar .wrap{gap:8px;padding:0 14px}
+  .bar-name span{font-size:12px}
+  .bar .btn{padding:0 12px}
+  .bar .msg{width:40px}
+}
 /* первый экран */
 .hero{padding:32px 0 64px}
 .hero .wrap{display:grid;gap:32px}
@@ -51,7 +69,9 @@ h3{font-size:18px;margin:0}
 .group ul{list-style:none;margin:0;padding:0}
 .group li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .price{font-weight:600;white-space:nowrap}
+.ph-group{color:var(--muted)}
 .note{color:var(--muted);margin:24px 0 0}
+.note a{color:inherit;text-decoration:underline}
 /* фото */
 .photos{display:grid;gap:16px}
 .photo{margin:0;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
@@ -60,7 +80,7 @@ h3{font-size:18px;margin:0}
 .ph svg{width:40px;height:40px;color:#8a6400;opacity:.7}
 /* хвалят */
 .praise{display:grid;gap:16px}
-.praise .card{display:flex;flex-direction:column;gap:16px}
+.praise .card{display:flex;align-items:flex-start;gap:16px}
 .praise p{margin:0;font-size:17px}
 /* контакты */
 .info{display:grid;gap:16px}
@@ -74,6 +94,17 @@ h3{font-size:18px;margin:0}
 .hours tr.today td{font-weight:700}
 .final{text-align:center}
 .final .phone{margin:4px 0 22px}
+.final .actions{display:flex;flex-wrap:wrap;justify-content:center}
+.final .msg{width:auto;padding:0 20px!important}
+.final .msg span{position:static;width:auto;height:auto;clip:auto}
+/* как записаться */
+/* «Как записаться» — дорога: на телефоне вертикальная, на десктопе горизонтальная */
+.steps{--road:#2b2f36;position:relative;display:grid;gap:20px;list-style:none;margin:0;padding:8px 0;counter-reset:s}
+.steps::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:12px;border-radius:6px;background:repeating-linear-gradient(to bottom,var(--accent) 0 10px,transparent 10px 20px) center/2px 100% no-repeat,var(--road)}
+.steps li{position:relative;padding-left:64px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:50%;transform:translateY(-50%);width:44px;height:44px;box-sizing:border-box;border:4px solid var(--road);border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px;z-index:1}
+.steps .card{margin:0;font-size:17px;padding:20px}
+.steps a{white-space:nowrap}
 footer{padding:28px 0 36px;font-size:13px;color:var(--muted)}
 .fab{position:fixed;left:16px;right:16px;bottom:16px;z-index:10;box-shadow:0 10px 28px rgba(0,0,0,.2)}
 /* плавное появление, только CSS */
@@ -83,12 +114,28 @@ footer{padding:28px 0 36px;font-size:13px;color:var(--muted)}
   .hero .wrap>*+*{animation-delay:.12s}
   @supports (animation-timeline:view()){
     .card,section h2{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+    /* дорога прорисовывается, этапы выезжают по очереди */
+    @keyframes road-v{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+    @keyframes road-h{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+    @keyframes drive{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
+    .steps::before{animation:road-v linear both;animation-timeline:view();animation-range:entry 10% cover 50%}
+    .steps .card{animation:none}
+    .steps li{animation:drive linear both;animation-timeline:view();animation-range:entry 10% entry 70%}
+    @media (min-width:640px){
+      .steps::before{animation-name:road-h;animation-range:entry 20% cover 45%}
+      .steps li:nth-child(2){animation-range:entry 40% cover 40%}
+      .steps li:nth-child(3){animation-range:entry 70% cover 50%}
+    }
   }
 }
 @media (min-width:640px){
   .actions{grid-template-columns:auto auto;justify-content:start}
   .groups,.info{grid-template-columns:1fr 1fr}
   .praise,.photos{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:repeat(3,1fr);gap:24px;padding:0}
+  .steps::before{left:0;right:0;top:16px;bottom:auto;width:auto;height:12px;background:repeating-linear-gradient(to right,var(--accent) 0 10px,transparent 10px 20px) center/100% 2px no-repeat,var(--road)}
+  .steps li{padding:68px 0 0}
+  .steps li::before{top:0;transform:none}
 }
 @media (min-width:960px){
   body{padding-bottom:0}
@@ -104,6 +151,14 @@ footer{padding:28px 0 36px;font-size:13px;color:var(--muted)}
 </head>
 <body>
 <div class="demo" role="note">Демо-концепт, не официальный сайт, удалим по первой просьбе</div>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="bar-name"><b>ProШиныTUT</b><span data-today hidden></span></div>
+    
+    <a class="btn btn-call" href="tel:+375444812233">Позвонить</a>
+  </div>
+</div>
 
 <header class="hero">
   <div class="wrap">
@@ -128,7 +183,7 @@ footer{padding:28px 0 36px;font-size:13px;color:var(--muted)}
         </div>
       </div>
       
-      <div class="row" id="today" hidden><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span></span></div>
+      <div class="row" hidden><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span data-today></span></div>
       
     </aside>
     
@@ -136,11 +191,22 @@ footer{padding:28px 0 36px;font-size:13px;color:var(--muted)}
 </header>
 
 
+<section id="services">
+  <div class="wrap">
+    <h2>Услуги</h2>
+    <div class="groups"><article class="card group ph-group" aria-hidden="true"><header><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span><h3>…</h3></header><ul><li>…</li><li>…</li><li>…</li></ul></article><article class="card group ph-group" aria-hidden="true"><header><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span><h3>…</h3></header><ul><li>…</li><li>…</li><li>…</li></ul></article><article class="card group ph-group" aria-hidden="true"><header><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span><h3>…</h3></header><ul><li>…</li><li>…</li><li>…</li></ul></article></div>
+    
+  </div>
+</section>
+
+
+
 
 <section id="photos">
   <div class="wrap">
     <h2>Фото</h2>
     <div class="photos"><div class="card photo ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6L10 4h4l1.5 2"/></svg><span>Здесь будет фото сервиса</span></div><div class="card photo ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6L10 4h4l1.5 2"/></svg><span>Здесь будет фото сервиса</span></div><div class="card photo ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6L10 4h4l1.5 2"/></svg><span>Здесь будет фото сервиса</span></div></div>
+    <p class="note"><a href="https://yandex.by/maps/org/proshinytut/209923708817/" target="_blank" rel="noopener">Фото на Яндекс Картах</a></p>
   </div>
 </section>
 
@@ -181,7 +247,10 @@ footer{padding:28px 0 36px;font-size:13px;color:var(--muted)}
   <div class="wrap">
     <h2>Записаться или спросить</h2>
     <a class="phone" href="tel:+375444812233">+375 44 481-22-33</a>
-    <a class="btn btn-call" href="tel:+375444812233">Позвонить</a>
+    <div class="actions">
+      <a class="btn btn-call" href="tel:+375444812233">Позвонить</a>
+      
+    </div>
   </div>
 </section>
 <a class="btn btn-call fab" href="tel:+375444812233">Позвонить</a>
@@ -217,11 +286,11 @@ function openStatus(hours, day, min) {
   new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Minsk',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
     .formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
   var day = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(p.weekday);
-  var today = document.getElementById('today');
-  if (today) {
-    today.lastChild.textContent = 'Сегодня ' + (hours[day] ? hours[day].replace('-', '–') : 'выходной');
-    today.hidden = false;
-  }
+  [].forEach.call(document.querySelectorAll('[data-today]'), function (el) {
+    el.textContent = 'Сегодня ' + (hours[day] ? hours[day].replace('-', '–') : 'выходной');
+    el.hidden = false;
+    el.parentNode.hidden = false;
+  });
   var row = document.querySelector('.hours tr[data-day="'+day+'"]');
   if (row) row.classList.add('today');
   var s = openStatus(hours, day, +p.hour*60 + +p.minute);
@@ -233,5 +302,13 @@ function openStatus(hours, day, min) {
 })();
 </script>
 
+<script>
+// шапка появляется, когда первый экран ушёл из вида
+(function(){
+  var bar = document.getElementById('bar'), hero = document.querySelector('.hero');
+  if (!('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (e) { bar.classList.toggle('on', !e[0].isIntersecting); }).observe(hero);
+})();
+</script>
 </body>
 </html>
